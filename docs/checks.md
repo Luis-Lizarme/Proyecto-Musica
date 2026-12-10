@@ -311,7 +311,7 @@ Git-generated `fixup!`, `squash!`, `amend!` and plain merge/revert subjects are 
 
 Normal build tasks run their integrity checks automatically. If one fails, inspect its diagnostic rather than bypassing it:
 
-- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset.
+- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset in the APK produced by Gradle, including when using Run in Android Studio.
 - Desktop checks require compiled application classes, readable JARs, the correct platform's natives and the Java 25 runtime with its CDS archive and launcher options. They reject QuickJS, reflection and pinyin dependencies. See [desktop.md](desktop.md) and [kotlin-reflect.md](kotlin-reflect.md).
 - `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and retained glyphmind licenses. `:desktopApp:verifyReleaseDistributableJars` checks all final packaged JARs. See [romanization.md](romanization.md).
 

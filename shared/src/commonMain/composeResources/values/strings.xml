@@ -9,6 +9,208 @@
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
     <string name="app_name" translatable="false">Metrolist</string>
+    <string name="yume_app_name" translatable="false">Yume</string>
+    <string name="yume_player">Player</string>
+    <string name="yume_onboarding_welcome">Welcome to Yume</string>
+    <string name="yume_onboarding_settings">Open Settings to customize Yume.</string>
+    <string name="yume_local_music">Local music</string>
+    <string name="yume_online_library">Online library</string>
+    <string name="yume_folders">Folders</string>
+    <string name="yume_add_folder">Add audio folder</string>
+    <string name="yume_unknown">Unknown</string>
+    <string name="yume_local_read_error">Could not update the audio folder. Check its access and try again.</string>
+    <string name="yume_featured_stations">Featured</string>
+    <string name="yume_station_catalog">Stations</string>
+    <string name="yume_custom_stations">My stations</string>
+    <string name="yume_search_stations">Search stations</string>
+    <string name="yume_add_station">Add station</string>
+    <string name="yume_station_name">Station name</string>
+    <string name="yume_station_address">HTTPS stream address</string>
+    <string name="yume_station_logo">HTTPS logo address (optional)</string>
+    <string name="yume_station_invalid">Enter a station name and a valid HTTPS stream address.</string>
+    <string name="yume_radio_update_error">Could not update the radio collection.</string>
+    <string name="yume_edit_track">Edit track information</string>
+    <string name="yume_choose_artwork">Choose cover image</string>
+    <string name="yume_track_edit_error">Could not save the track information or cover image.</string>
+    <string name="yume_empty_title">Your music, your universe</string>
+    <string name="yume_empty_artist">Add a folder to get started</string>
+    <string name="yume_your_collection">Your collection</string>
+    <string name="yume_personalize">Personalize your experience</string>
+    <string name="yume_my_favorites">My favorites</string>
+    <string name="yume_play_all">Play all</string>
+    <string name="yume_audio">Audio</string>
+    <string name="yume_appearance">Appearance</string>
+    <string name="yume_covers">Covers</string>
+    <string name="yume_online_provider">Online provider</string>
+    <string name="yume_online_name" translatable="false">Online</string>
+    <string name="yume_online_music">Music online</string>
+    <string name="yume_online_search_hint">Search songs, artists, albums…</string>
+    <string name="yume_online_trends">Trends</string>
+    <string name="yume_online_current_hits">Current hits</string>
+    <string name="yume_online_global_weekly">Global weekly top songs</string>
+    <string name="yume_online_peru_top">Top music videos in Peru</string>
+    <string name="yume_online_international_top">Top music videos worldwide</string>
+    <string name="yume_online_all_genres">View all genres</string>
+    <string name="yume_online_spanish_rock">Rock in Spanish</string>
+    <string name="yume_online_english_rock">Rock in English</string>
+    <string name="yume_online_spanish_pop">Pop in Spanish</string>
+    <string name="yume_online_english_pop">Pop in English</string>
+    <string name="yume_online_classic_reggaeton">Classic reggaeton</string>
+    <string name="yume_online_current_reggaeton">Current reggaeton</string>
+    <string name="yume_online_romantic">Romantic music</string>
+    <string name="yume_online_spanish_ballads">Ballads in Spanish</string>
+    <string name="yume_online_english_ballads">Ballads in English</string>
+    <string name="yume_online_peruvian_music">Peruvian music</string>
+    <string name="yume_online_anime_query">Anime openings, endings and soundtracks</string>
+    <string name="yume_online_decades">80s, 90s and 2000s hits</string>
+    <string name="yume_online_rock_and_pop">Rock and pop</string>
+    <string name="yume_online_latin">Latin music</string>
+    <string name="yume_online_romance_and_classics">Romance and classics</string>
+    <string name="yume_online_asian_music">Anime, K-pop and J-pop</string>
+    <string name="yume_online_spanish_rock_search_term" translatable="false">Rock in Spanish</string>
+    <string name="yume_online_english_rock_search_term" translatable="false">Rock in English</string>
+    <string name="yume_online_spanish_pop_search_term" translatable="false">Pop in Spanish</string>
+    <string name="yume_online_english_pop_search_term" translatable="false">Pop in English</string>
+    <string name="yume_online_classic_reggaeton_search_term" translatable="false">Classic reggaeton</string>
+    <string name="yume_online_current_reggaeton_search_term" translatable="false">Current reggaeton</string>
+    <string name="yume_online_romantic_search_term" translatable="false">Romantic music</string>
+    <string name="yume_online_spanish_ballads_search_term" translatable="false">Ballads in Spanish</string>
+    <string name="yume_online_english_ballads_search_term" translatable="false">Ballads in English</string>
+    <string name="yume_online_peruvian_music_search_term" translatable="false">Peruvian music</string>
+    <string name="yume_online_anime_search_term" translatable="false">Anime openings, endings and soundtracks</string>
+    <string name="yume_online_decades_search_term" translatable="false">80s, 90s and 2000s hits</string>
+    <string name="yume_online_discovery">Discover at random</string>
+    <string name="yume_online_peruvian_artists">Peruvian artists</string>
+    <string name="yume_online_recommendations">Recommendations</string>
+    <string name="yume_online_activities">Music for every moment</string>
+    <string name="yume_online_study">Music for studying</string>
+    <string name="yume_online_workout">Music for working out</string>
+    <string name="yume_online_travel">Music for travelling</string>
+    <string name="yume_online_relax">Music for relaxing</string>
+    <string name="yume_online_cumbia" translatable="false">Cumbia</string>
+    <string name="yume_online_bachata" translatable="false">Bachata</string>
+    <string name="yume_online_kpop" translatable="false">K-pop</string>
+    <string name="yume_online_shuffle">Shuffle</string>
+    <string name="yume_explore">Explore</string>
+    <string name="yume_recommendations">Recommendations of the week</string>
+    <string name="yume_videos">Videos</string>
+    <string name="yume_audio_online">Online audio</string>
+    <string name="yume_video_online">Online video</string>
+    <string name="yume_quality_source">Quality and source</string>
+    <string name="yume_radio_title">YUME Radio</string>
+    <string name="yume_radio_brand">YUME</string>
+    <string name="yume_radio_label">Radio</string>
+    <string name="yume_radio_ready">Ready to tune in</string>
+    <string name="yume_radio_live">On air</string>
+    <string name="yume_radio_paused">Paused</string>
+    <string name="yume_radio_error">Could not tune in to this station</string>
+    <string name="yume_featured_heading">Featured stations</string>
+    <string name="yume_view_all">View all</string>
+    <string name="yume_peru">Peru</string>
+    <string name="yume_anime">Anime</string>
+    <string name="yume_jpop">J-Pop</string>
+    <plurals name="yume_station_count">
+        <item quantity="one">%1$d station</item>
+        <item quantity="other">%1$d stations</item>
+    </plurals>
+    <string name="yume_notes">Notebook</string>
+    <string name="yume_detect_song">Detect song</string>
+    <string name="yume_note_new">Add note</string>
+    <string name="yume_note_search">Search by name or artist…</string>
+    <string name="yume_note_body">Note</string>
+    <string name="yume_notes_empty">No notes yet</string>
+    <plurals name="yume_notes_count">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+    <plurals name="yume_selection_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="yume_delete_notes">
+        <item quantity="one">Delete %1$d note?</item>
+        <item quantity="other">Delete %1$d notes?</item>
+    </plurals>
+    <string name="yume_radio_no_metadata">This station has not provided information about the current song.</string>
+    <string name="yume_add_music_folder">Add music folder</string>
+    <string name="yume_rescan">Update library</string>
+    <string name="yume_scanning">Looking for songs…</string>
+    <string name="yume_scan_status">%1$s · %2$s</string>
+    <plurals name="yume_authorized_folders">
+        <item quantity="one">%1$d authorized folder</item>
+        <item quantity="other">%1$d authorized folders</item>
+    </plurals>
+    <string name="yume_allow_subfolders">Include subfolders</string>
+    <string name="yume_allow_subfolders_desc">Only within your authorized folders.</string>
+    <string name="yume_remove_folder_prompt">Remove %1$s from the library? Your music files will stay on the device.</string>
+    <string name="yume_folders_note">Removing folders keeps your files. Yume checks them when you reopen the app.</string>
+    <string name="yume_disable_folder">Enable folder</string>
+    <string name="yume_amplifier">Volume amplifier</string>
+    <string name="yume_amplifier_desc">200% doubles the digital gain (+6 dB).</string>
+    <string name="yume_attenuation">Preventive attenuation</string>
+    <string name="yume_attenuation_desc">Reduce the gain before amplification.</string>
+    <string name="yume_peak_protection">Peak protection</string>
+    <string name="yume_peak_protection_desc">Reduces peaks close to the output limit.</string>
+    <string name="yume_accent">Accent color</string>
+    <string name="yume_rose">Pink</string>
+    <string name="yume_violet">Violet</string>
+    <string name="yume_cyan">Cyan</string>
+    <string name="yume_visualizer">Visualizer</string>
+    <string name="yume_animate">Animated visualizer</string>
+    <string name="yume_bass">Bass</string>
+    <string name="yume_mid">Mid</string>
+    <string name="yume_treble">Treble</string>
+    <string name="yume_eq_hint">Adjust frequencies between −12 and +12 dB.</string>
+    <string name="yume_db">%1$d dB</string>
+    <string name="yume_percent">%1$d %2$s</string>
+    <string name="yume_duration_minutes">%1$d min</string>
+    <string name="yume_background">Player background</string>
+    <string name="yume_background_dynamic">Dynamic</string>
+    <string name="yume_background_anime">Fixed anime illustration</string>
+    <string name="yume_covers_auto">Automatic covers</string>
+    <string name="yume_covers_auto_desc">When playing music without artwork, send the title or artist to public cover services.</string>
+    <string name="yume_only_wifi">Wi‑Fi only</string>
+    <string name="yume_cover_search">Search for covers</string>
+    <string name="yume_cover_musicbrainz" translatable="false">MusicBrainz</string>
+    <string name="yume_cover_jikan">Jikan · Anime</string>
+    <string name="yume_cover_artist_photo">Wikimedia Commons · Artist photo</string>
+    <string name="yume_cover_artist_artwork">MusicBrainz · Artist artwork</string>
+    <string name="yume_cover_embedded">Save cover in audio file</string>
+    <string name="yume_genre_empty">No genre</string>
+    <string name="yume_unknown_album">Unknown album</string>
+    <string name="yume_genre_romantic">Romantic</string>
+    <string name="yume_genre_ballad">Ballad</string>
+    <string name="yume_genre_classical">Classical</string>
+    <string name="yume_genre_electronic">Electronic</string>
+    <string name="yume_genre_soundtrack">OST / Soundtrack</string>
+    <string name="yume_genre_rock">Rock</string>
+    <string name="yume_genre_lofi">Lo-Fi</string>
+    <string name="yume_genre_pop">Pop</string>
+    <string name="yume_genre_salsa">Salsa</string>
+    <string name="yume_genre_reggaeton">Reggaeton</string>
+    <string name="yume_genre_hiphop">Rap / Hip hop</string>
+    <string name="yume_genre_jazz">Jazz</string>
+    <string name="yume_local_badge">Local</string>
+    <string name="yume_online_load_error">Could not load YouTube Music.</string>
+    <string name="yume_no_stations">No stations match your search.</string>
+    <string name="yume_no_songs">No songs found.</string>
+    <string name="yume_new_playlist">New playlist</string>
+    <string name="yume_playlist_title">Playlist name</string>
+    <string name="yume_playlist_empty">No playlists yet.</string>
+    <string name="yume_software_credits">Yume uses Metrolist and its contributors’ playback and YouTube Music integration. Metrolist is licensed under GPL‑3.0.</string>
+    <string name="yume_notifications">Media notifications</string>
+    <string name="yume_cover_mode">Cover search priority</string>
+    <string name="yume_automatic">Automatic</string>
+    <string name="yume_folder_refresh_failed">Could not scan %1$s.</string>
+    <string name="yume_seek">Playback position</string>
+    <string name="yume_no_favorites">Tap a heart to save songs or stations here.</string>
+    <string name="yume_sort_az">A–Z</string>
+    <string name="yume_sort_za">Z–A</string>
+    <string name="yume_select">Select</string>
+    <string name="yume_remove_station">Remove station</string>
+    <string name="yume_recognizing">Detecting song…</string>
+    <string name="yume_cover_saved">Cover saved</string>
+    <string name="yume_radio_custom_logo">Logo URL (optional)</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->

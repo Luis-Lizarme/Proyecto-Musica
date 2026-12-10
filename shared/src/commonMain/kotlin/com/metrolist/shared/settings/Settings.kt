@@ -71,6 +71,7 @@ import com.metrolist.shared.constants.CastEnabledKey
 import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
 import com.metrolist.shared.constants.CollectionCoversKey
+import com.metrolist.shared.constants.ContentLanguageKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.DefaultOpenTabKey
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
@@ -232,6 +233,15 @@ import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
+import com.metrolist.shared.constants.YumeAccentKey
+import com.metrolist.shared.constants.YumeAmplifierKey
+import com.metrolist.shared.constants.YumeAnimatedArtworkKey
+import com.metrolist.shared.constants.YumeAttenuationKey
+import com.metrolist.shared.constants.YumeAutomaticCoversKey
+import com.metrolist.shared.constants.YumeCoverPriorityKey
+import com.metrolist.shared.constants.YumeCoverWifiOnlyKey
+import com.metrolist.shared.constants.YumeDynamicArtworkKey
+import com.metrolist.shared.constants.YumePeakProtectionKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.PlaylistPickerSort
@@ -359,7 +369,11 @@ class Settings(
         set(value) {
             storedAppLanguage = canonicalAppLanguageTag(value)
         }
-    var contentLanguage by preference("SYSTEM")
+    var contentLanguage by preference(ContentLanguageKey, "SYSTEM")
+
+    fun contentLanguageOrDefault(defaultLanguage: String): String =
+        if (settings.hasKey(ContentLanguageKey)) contentLanguage else defaultLanguage
+
     var contentCountry by preference("SYSTEM")
     var lastResolvedContentCountry by preference("")
     var lastResolvedContentLanguage by preference("")
@@ -455,6 +469,15 @@ class Settings(
     var equalizerActiveProfileId by preference(EqualizerActiveProfileIdKey, "")
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
+    var yumeAmplifier by preference(YumeAmplifierKey, false)
+    var yumeAttenuation by preference(YumeAttenuationKey, false)
+    var yumePeakProtection by preference(YumePeakProtectionKey, true)
+    var yumeAccent by preference(YumeAccentKey, 0)
+    var yumeAnimatedArtwork by preference(YumeAnimatedArtworkKey, true)
+    var yumeDynamicArtwork by preference(YumeDynamicArtworkKey, true)
+    var yumeAutomaticCovers by preference(YumeAutomaticCoversKey, false)
+    var yumeCoverWifiOnly by preference(YumeCoverWifiOnlyKey, true)
+    var yumeCoverPriority by preference(YumeCoverPriorityKey, 0)
     var playerType by preference(PlayerType.MODERN)
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)

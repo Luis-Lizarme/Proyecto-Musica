@@ -803,6 +803,7 @@ fun PlayerScreen(
     onPlayPauseFocusRequested: () -> Unit = {},
     onLyricsVisibleChange: (Boolean) -> Unit = {},
     isScreenVisible: Boolean = true,
+    defaultBackdrop: (@Composable () -> Unit)? = null,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
@@ -1514,6 +1515,11 @@ fun PlayerScreen(
                                 }
                             }
                             if (!uiState.isLyricsVisible) {
+                                if (playerBackground == PlayerBackgroundStyle.SOLID && !showFullscreenThumbnailBackground &&
+                                    !showVideoSurface
+                                ) {
+                                    defaultBackdrop?.invoke()
+                                }
                                 if (showFullscreenThumbnailBackground && currentSong?.displayThumbnail != null && !showVideoSurface) {
                                     FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
                                         FullscreenThumbnailBackground(

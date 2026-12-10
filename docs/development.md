@@ -38,6 +38,12 @@ Use a connected device or booted emulator running Android 7 or later. Releases u
 
 Debug APKs include unshrunk code and debugging dependencies, so compare release APKs when measuring shipped size. Incremental ZIP packaging can retain unused bytes; delete the APK output directory and package again before comparing sizes.
 
+The Yume Android build uses the package `com.yume.player` with the usual `.debug` suffix. Its launcher, palette and anime artwork come from the supplied YumeAndroid project. The About screen retains Metrolist's contributor and license information. Metrolist release packages target a different app ID, so the Android self-updater is disabled for this build.
+
+Yume opens on its player and defaults to Spanish. Its Android and Compose strings come from the shared Spanish catalog. Use **+** on the player or in **Biblioteca** to grant access through Android's folder picker. In **Ajustes → Carpetas**, enable or remove folders, include subfolders, or rescan file tags. Yume caches the scan, displays embedded or folder artwork, and stores edits and selected covers in the app. Optional automatic cover search looks up text metadata with the original Yume cover catalogs.
+
+**En línea** uses Metrolist's YouTube Music repository for results, audio, and video. Yume requests Spanish when there is no saved content language and honors a saved language or system selection. **Radio** combines Yume's bundled stations with the Radio Browser directory, accepts custom HTTPS stations, and saves notebook entries on the device. The notebook imports Yume's JSON backups and exports JSON or plain text through Android's document picker. The three sources share the Android playback service and media session. **Biblioteca → Favoritos** shows local songs, online songs, and stations separately.
+
 ### Desktop
 
 ```bash

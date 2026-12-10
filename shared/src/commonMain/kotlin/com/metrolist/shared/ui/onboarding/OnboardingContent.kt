@@ -160,10 +160,11 @@ fun OnboardingContent(
     modifier: Modifier = Modifier,
     preferredActionModifier: Modifier = Modifier,
     previousContent: OnboardingPageContent? = null,
+    appName: String = stringResource(Res.string.app_name),
 ) {
     var paused by rememberSaveable { mutableStateOf(false) }
     OnboardingTransition(content, previousContent) { page ->
-        OnboardingPageLayout(page, welcomeContent, featureContent, modifier, preferredActionModifier, paused) { paused = it }
+        OnboardingPageLayout(page, welcomeContent, featureContent, modifier, preferredActionModifier, paused, appName) { paused = it }
     }
 }
 
@@ -175,6 +176,7 @@ private fun OnboardingPageLayout(
     modifier: Modifier = Modifier,
     preferredActionModifier: Modifier,
     paused: Boolean,
+    appName: String,
     onPausedChange: (Boolean) -> Unit,
 ) {
     val welcome = content.page == OnboardingPage.WELCOME
@@ -209,7 +211,7 @@ private fun OnboardingPageLayout(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 welcomeContent(Modifier.size(24.dp))
-                                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleMedium)
+                                Text(appName, style = MaterialTheme.typography.titleMedium)
                                 Spacer(Modifier.weight(1f))
                                 IconButton(onClick = { onPausedChange(!paused) }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.database.ContentObserver
@@ -60,6 +61,7 @@ import com.metrolist.android.constants.MediaSessionConstants
 import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
+import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
 import com.metrolist.android.models.decodePersistPlayerState
@@ -72,6 +74,9 @@ import com.metrolist.android.widget.WidgetControls
 import com.metrolist.android.widget.sampleWidgetProgress
 import com.metrolist.android.widget.shouldSampleWidgetProgress
 import com.metrolist.android.widget.widgetScreenInteractive
+import com.metrolist.android.yume.YumePlaybackSources
+import com.metrolist.android.yume.isYumeRadio
+import com.metrolist.android.yume.isYumeSource
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.PlaylistPage
@@ -92,12 +97,6 @@ import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.deviceconnect.DcRepeatMode
 import com.metrolist.shared.deviceconnect.DcSyncError
 import com.metrolist.shared.deviceconnect.DeviceConnectManager
-import com.metrolist.shared.discord.DiscordActivityBuilder
-import com.metrolist.shared.discord.DiscordDefaults
-import com.metrolist.shared.discord.DiscordRpcManager
-import com.metrolist.shared.discord.PresenceStatus
-import com.metrolist.shared.discord.discordPlaybackTimestamps
-import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
@@ -420,7 +419,6 @@ class MusicService :
         )
     }
     private lateinit var listeningHistory: AndroidListeningHistory
-    private val externalReportingEnabled: Boolean get() = listeningHistory.enabled
     lateinit var sleepTimerController: SleepTimerController
         private set
 
@@ -571,6 +569,10 @@ class MusicService :
         }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaSession
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -727,7 +729,6 @@ class MusicService :
                 isCasting = { castManager.state.value.status != CastConnectionStatus.DISCONNECTED },
                 onSave = ::savePlaybackState,
                 onQueueCleared = ::clearPersistedPlaybackState,
-                onDiscordUpdate = ::syncDiscordState,
             )
         sleepTimerController =
             SleepTimerController(
@@ -1141,8 +1142,9 @@ class MusicService :
     private suspend fun resolveCastResource(
         song: SongItem,
         protocol: CastProtocol?,
-    ): PlaybackResource? =
-        player.currentPlaybackResource.value?.takeIf {
+    ): PlaybackResource? {
+        if (song.id.isYumeSource()) return null
+        return player.currentPlaybackResource.value?.takeIf {
             it.videoId == song.id && it.clientName != "local" && !it.isSabr && it.contentLengthBytes != null && it.mimeType != null &&
                 it.isPlayableOn(protocol)
         } ?: withContext(Dispatchers.IO) {
@@ -1158,6 +1160,7 @@ class MusicService :
                 )
             }.getOrNull()
         }
+    }
 
     fun disconnectCast() {
         serviceScope.launch {
@@ -1221,31 +1224,6 @@ class MusicService :
                 pauseOnMute.reset()
                 handleDeviceVolumeChanged()
             }
-        }
-        serviceScope.launch {
-            combine(player.playbackSpeed, player.duration) { _, _ -> Unit }.collect { syncDiscordState() }
-        }
-        serviceScope.launch {
-            DiscordRpcManager.settingsRevision.collect { syncDiscordState() }
-        }
-        serviceScope.launch {
-            combine(
-                snapshotFlow { Settings.shared.enableDiscordIntegration },
-                player.isPlaying,
-                listeningHistory.reportingEnabled,
-                castManager.state,
-            ) { enabled, playing, reporting, cast -> Triple(enabled, if (cast.isConnected) cast.isPlaying else playing, reporting) }
-                .distinctUntilChanged()
-                .collectLatest { (enabled, playing, reporting) ->
-                    syncDiscordState()
-                    if (!enabled || !playing || !reporting) {
-                        return@collectLatest
-                    }
-                    while (isActive) {
-                        delay(30_000.milliseconds)
-                        syncDiscordState()
-                    }
-                }
         }
     }
 
@@ -1386,22 +1364,14 @@ class MusicService :
                     pauseOnMute.cancelResume()
                     queueCoordinator.retryPendingRadioBootstrap()
                 }
-                if (Settings.shared.enableDiscordIntegration) syncDiscordState()
             }
         }
 
         serviceScope.launch {
             player.currentSong.collectLatest { song ->
                 videoMode.onSongChanged(song)
-                if (Settings.shared.enableDiscordIntegration) syncDiscordState()
             }
         }
-        serviceScope.launch {
-            SongMetadataState.revision.collectLatest {
-                if (Settings.shared.enableDiscordIntegration) syncDiscordState()
-            }
-        }
-
         serviceScope.launch {
             player.queuePlaybackRequests.collectLatest { request ->
                 if (shouldHoldCastWakeLocks()) updateCastWakeLocks(true)
@@ -1433,6 +1403,7 @@ class MusicService :
                 },
             ) { resource ->
                 val song = player.currentSong.value ?: return@observe false
+                if (song.id.isYumeSource()) return@observe false
                 val instance = player.currentPlaybackInstanceId
                 val request = player.latestQueuePlaybackRequestId
                 val isCurrent = {
@@ -1537,6 +1508,7 @@ class MusicService :
                     healthy &&
                     resource != null &&
                     song != null &&
+                    !song.id.isYumeSource() &&
                     requestId !in healthyQueueRequestIds
                 ) {
                     consecutiveFailureSkips = 0
@@ -1780,6 +1752,7 @@ class MusicService :
                     positionMs = failure.playbackPositionMs,
                     excludedProfiles = excludedProfiles,
                     category = failureCategory,
+                    selectAlternateVideoDecoder = player::selectAlternateVideoDecoder,
                 )
             if (decision.action == PlaybackRecoveryAction.INVALIDATE_NETWORK) retryNetworkResource = false
             budget = recoveryResource.budget
@@ -1855,20 +1828,28 @@ class MusicService :
                 ) {
                     val recoveryContext = currentCoroutineContext()
                     try {
-                        streamResolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
-                        val excluded =
-                            excludedProfiles +
-                                PlaybackRecoveryPolicy.recoveryExclusions(failureCategory, failedResource, failure.playbackPositionMs)
                         val fresh =
                             withContext(Dispatchers.IO) {
-                                streamResolver.resolveRemote(
-                                    videoId,
-                                    if (excluded.isEmpty()) hints else hints.copy(playbackClientOverrideId = null),
-                                    playbackAudioQuality(),
-                                    sourceSong = song,
-                                    refresh = true,
-                                    excludedProfiles = excluded,
-                                )
+                                if (videoId.isYumeSource()) {
+                                    checkNotNull(YumePlaybackSources.resolve(this@MusicService, song))
+                                } else {
+                                    streamResolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
+                                    val excluded =
+                                        excludedProfiles +
+                                            PlaybackRecoveryPolicy.recoveryExclusions(
+                                                failureCategory,
+                                                failedResource,
+                                                failure.playbackPositionMs,
+                                            )
+                                    streamResolver.resolveRemote(
+                                        videoId,
+                                        if (excluded.isEmpty()) hints else hints.copy(playbackClientOverrideId = null),
+                                        playbackAudioQuality(),
+                                        sourceSong = song,
+                                        refresh = true,
+                                        excludedProfiles = excluded,
+                                    )
+                                }
                             }
                         val committed =
                             player.prepareAndPlay(
@@ -2365,6 +2346,7 @@ class MusicService :
                             sourceSong = playbackSong,
                             budget = budget,
                             category = category,
+                            selectAlternateVideoDecoder = player::selectAlternateVideoDecoder,
                         )
                     budget = recovery.budget
                     resource = recovery.resource ?: run {
@@ -3222,6 +3204,10 @@ class MusicService :
     ): PlaybackFetchResult =
         withContext(Dispatchers.IO) {
             val connected = PlaybackNetworkStateStore.current.connected
+            if (song.id.isYumeSource()) {
+                val resource = if (song.id.isYumeRadio() && !connected) null else YumePlaybackSources.resolve(this@MusicService, song)
+                return@withContext PlaybackFetchResult(resource = resource)
+            }
             // Video mode stays on across songs, but a plain song has no video of its own, so its saved file wins.
             val skipSavedAudio = wantVideo && connected && (song.isVideoSong || song.isPodcast)
             cachedAudioResource(skipSavedAudio) { audioCacheManager.getCachedPlaybackResource(song) }
@@ -3453,9 +3439,6 @@ class MusicService :
         }
         isRunning = false
         running.value = false
-        if (Settings.shared.enableDiscordIntegration) {
-            DiscordRpcManager.clear()
-        }
         syncPlayback.release()
         AndroidDeviceConnect.manager.remote.detach(syncPlayback.port)
         castManager.closeImmediately()
@@ -3995,81 +3978,6 @@ class MusicService :
                     canApply = playable != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
                 )
             }
-    }
-
-    private fun syncDiscordState() {
-        if (!externalReportingEnabled || !Settings.shared.enableDiscordIntegration) {
-            DiscordRpcManager.clear()
-            return
-        }
-
-        val song =
-            player.currentSong.value?.let(SongMetadataState::apply) ?: run {
-                DiscordRpcManager.clear()
-                return
-            }
-        val cast = castManager.state.value.takeIf { it.isConnected }
-        val isPlaying = cast?.isPlaying ?: player.isPlaying.value
-
-        val timestamps =
-            discordPlaybackTimestamps(
-                now = System.currentTimeMillis(),
-                positionMs = cast?.positionMs ?: player.currentPosition.value,
-                durationMs = cast?.durationMs ?: player.duration.value,
-                speed = if (cast != null) 1f else player.playbackSpeed(),
-                playing = isPlaying,
-            )
-
-        val artistName = song.artists.joinToString { it.displayName }.ifEmpty { getString(R.string.unknown_artist) }
-        val songTitle = song.title
-
-        val settings = Settings.shared
-        val activity =
-            DiscordActivityBuilder.build(
-                song = song,
-                artistName = artistName,
-                albumName = song.album?.name,
-                artistThumbnail =
-                    song.artists
-                        .firstOrNull()
-                        ?.thumbnail
-                        .takeIf { settings.discordRpcShowArtistIcon },
-                songTitle = songTitle,
-                startTimestamp = timestamps.start,
-                endTimestamp = timestamps.end,
-                advancedMode = settings.discordAdvancedMode,
-                activityType = settings.discordActivityType.toIntOrNull() ?: 2,
-                activityName = settings.discordActivityName,
-                stateTemplate = settings.discordStateTemplate,
-                detailsTemplate = settings.discordDetailsTemplate,
-                albumTemplate = settings.discordAlbumTemplate,
-                btn1Enabled = settings.discordButton1Enabled,
-                btn1Label =
-                    resolveDiscordButtonLabel(
-                        settings.discordButton1Text,
-                        DiscordDefaults.BUTTON1_LABEL,
-                        getString(R.string.discord_button1_text_default),
-                    ),
-                btn1Url = settings.discordButton1Url,
-                btn2Enabled = settings.discordButton2Enabled,
-                btn2Label =
-                    resolveDiscordButtonLabel(
-                        settings.discordButton2Text,
-                        DiscordDefaults.BUTTON2_LABEL,
-                        getString(R.string.discord_button2_text_default),
-                    ),
-                btn2Url = settings.discordButton2Url,
-                basicBtn1Label = getString(R.string.discord_button1_text_default),
-                basicBtn2Label = getString(R.string.discord_button2_text_default),
-                unknownAlbum = getString(R.string.discord_unknown_album),
-            )
-
-        DiscordRpcManager.setActivity(
-            activity = activity,
-            songId = song.id,
-            isPlaying = isPlaying,
-            status = PresenceStatus.Online,
-        )
     }
 }
 

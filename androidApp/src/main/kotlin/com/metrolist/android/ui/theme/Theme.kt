@@ -36,6 +36,8 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.utils.isAndroidTv
+import com.metrolist.android.yume.LocalYumePalette
+import com.metrolist.android.yume.YumeDarkColors
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
@@ -60,6 +62,7 @@ fun MetrolistTheme(
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
     dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    yumePalette: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -81,7 +84,9 @@ fun MetrolistTheme(
     val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
 
     val baseColorScheme =
-        if (useSystemDynamicColor) {
+        if (yumePalette) {
+            YumeDarkColors
+        } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
             remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
@@ -148,7 +153,7 @@ fun MetrolistTheme(
         shapes = MetrolistShapes,
         motionScheme = motionScheme,
     ) {
-        CompositionLocalProvider(LocalIsTv provides isTv) {
+        CompositionLocalProvider(LocalIsTv provides isTv, LocalYumePalette provides yumePalette) {
             MetrolistHapticsProvider {
                 FocusOutlineProvider(enabled = isTv, content = content)
             }

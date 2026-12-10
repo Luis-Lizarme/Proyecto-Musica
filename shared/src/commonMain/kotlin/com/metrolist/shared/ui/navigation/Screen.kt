@@ -25,6 +25,12 @@ sealed class Screen : NavKey {
     data object Library : Screen()
 
     @Serializable
+    data object LocalMusic : Screen()
+
+    @Serializable
+    data object InternetRadio : Screen()
+
+    @Serializable
     data object Search : Screen()
 
     @Serializable

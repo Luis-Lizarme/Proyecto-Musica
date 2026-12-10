@@ -349,6 +349,8 @@ class PlayerConnection(
     val videoPlayer: Player?
         get() = musicService?.media3Player
 
+    internal fun currentRadioTrackTitle(): String? = musicService?.player?.currentRadioTrackTitle()
+
     val audioSessionId: Int
         get() = musicService?.player?.getAudioSessionId() ?: 0
 

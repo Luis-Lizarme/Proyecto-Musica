@@ -12,6 +12,7 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.equalizer.MAX_AUDIO_BOOST_DB
 import com.metrolist.shared.equalizer.MIN_AUDIO_PREAMP_DB
 import com.metrolist.shared.equalizer.ParametricEqualizer
+import com.metrolist.shared.settings.Settings
 import java.nio.ByteBuffer
 
 /** Bypasses non-16-bit PCM to avoid failing playback on unsupported formats. */
@@ -58,7 +59,7 @@ internal class EqualizerAudioProcessor(
         inputBuffer.asShortBuffer().get(samples, 0, count)
         inputBuffer.position(inputBuffer.limit())
         if (eq != null) {
-            eq.processPcm16(samples, count, boostDb)
+            eq.processPcm16(samples, count, boostDb, Settings.shared.yumePeakProtection)
         }
         gainReductionDb = eq?.gainReductionDb?.toFloat() ?: 0f
         AudioSpectrumMeter.accept(

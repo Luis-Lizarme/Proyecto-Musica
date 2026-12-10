@@ -6,6 +6,7 @@ import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import kotlin.concurrent.Volatile
 
 /**
  * Per-profile resolve and playback outcome counts, reported once every [REPORT_EVERY_LAUNCHES] launches.
@@ -15,7 +16,15 @@ object PlaybackClientStats {
     const val REPORT_EVERY_LAUNCHES = 5
     private val mutex = Mutex()
 
+    @Volatile
+    private var enabled = true
+
+    fun disable() {
+        enabled = false
+    }
+
     suspend fun recordAttempts(diagnostics: StreamDiagnostics?) {
+        if (!enabled) return
         val counters =
             diagnostics
                 ?.attempts
@@ -31,6 +40,7 @@ object PlaybackClientStats {
         profileId: String?,
         failure: PlaybackFailureCategory? = null,
     ) {
+        if (!enabled) return
         val profile = profileKey(profileId) ?: return
         update { it.increment(profile, failure?.let { category -> "play.fail.${category.name.lowercase()}" } ?: "play.ok") }
     }

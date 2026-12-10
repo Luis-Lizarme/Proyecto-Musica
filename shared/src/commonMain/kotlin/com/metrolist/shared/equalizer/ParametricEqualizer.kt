@@ -133,6 +133,7 @@ class ParametricEqualizer(
         samples: ShortArray,
         count: Int = samples.size,
         outputGainDb: Double = 0.0,
+        peakProtection: Boolean = true,
     ) {
         if (canBypassPcm16(outputGainDb)) return
         val outputGain = 10.0.pow(outputGainDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB) / 20.0)
@@ -140,7 +141,12 @@ class ParametricEqualizer(
         if (processingBuffer.size < count) processingBuffer = DoubleArray(count)
         for (i in 0 until count) processingBuffer[i] = samples[i] / 32768.0
         filterBuffer(count)
-        limitFrames(count, outputGain, identityConfig)
+        if (peakProtection) {
+            limitFrames(count, outputGain, identityConfig)
+        } else {
+            resetLimiter()
+            for (i in 0 until count) processingBuffer[i] *= outputGain
+        }
         for (i in 0 until count) {
             val y = processingBuffer[i] * 32768.0
             samples[i] = y.coerceIn(-32768.0, 32767.0).roundToInt().toShort()
@@ -280,6 +286,10 @@ class ParametricEqualizer(
 
     fun reset() {
         state.forEach { it.fill(0.0) }
+        resetLimiter()
+    }
+
+    private fun resetLimiter() {
         peakEnvelope = 0.0
         peakHoldFrames = 0
         sustainedOverloadRatio = 0.0

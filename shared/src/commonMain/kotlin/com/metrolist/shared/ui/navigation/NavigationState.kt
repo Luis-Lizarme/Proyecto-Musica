@@ -49,6 +49,8 @@ internal val navigationSavedStateConfiguration =
                     subclass(Screen::class, screenSerializer)
                     subclass(Screen.Home::class, Screen.Home.serializer())
                     subclass(Screen.Library::class, Screen.Library.serializer())
+                    subclass(Screen.LocalMusic::class, Screen.LocalMusic.serializer())
+                    subclass(Screen.InternetRadio::class, Screen.InternetRadio.serializer())
                     subclass(Screen.Search::class, Screen.Search.serializer())
                     subclass(Screen.EasterEgg::class, Screen.EasterEgg.serializer())
                     subclass(Screen.Settings::class, Screen.Settings.serializer())

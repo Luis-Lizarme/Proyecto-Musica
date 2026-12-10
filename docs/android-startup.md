@@ -8,6 +8,8 @@ Backup restore finishes before infrastructure and database readers initialize. K
 
 `App.infrastructureReady` permits platform/session objects after DI, locale, migration checks and notification channels. `App.startup.await()` also waits for liked songs, saved accounts and database-dependent setup. Controllers, browsing, downloads, widgets and activity content must wait for completion.
 
+On a fresh Yume install, the activity starts on the Yume player after app startup. Crash reports remain on the device. Android asks for folder access in its document picker, and the app exposes notification permission in settings. An installation with a legacy Metrolist database still asks how to recover the library before enabling playback services.
+
 Widget updates and post-restore refreshes stop when Android provides no app-widget service. Progress demand clears and playlist observation stops too. Playlist widgets wait for onboarding completion before observing the library. Widget broadcasts share one async completion handler. It finishes once after success, failure or cancellation, cancels unfinished work after eight seconds and tolerates a result Android has already finished.
 
 Quick Settings recognition tile refreshes are optional. Android can reject a request when its context belongs to a different current user or its caller fails the package/profile ownership check. Handle those denials at `TileService.requestListeningState` so the status collector keeps running; log ownership denials without requesting cross-user access. See the [Android API contract](https://developer.android.com/reference/android/service/quicksettings/TileService#requestListeningState(android.content.Context,%20android.content.ComponentName)).
@@ -49,22 +51,6 @@ Crossfade gain updates suspend while playback is paused or suppressed and contin
 Paused network recovery waits for playback or connectivity events. A connection change can restore the stream while keeping it paused; a failed paused attempt waits for another event instead of retrying indefinitely. Advancing playback retains its stall deadline and retry backoff. The animated-artwork watchdog samples only while playback is requested and its surface is attached. Pausing or detaching resets its stall deadline and stops its timer.
 
 Pausing these timers must not change crossfade durations, gain curves, animated-cover fallback transitions or reduced-motion rules.
-
-## Car lights
-
-Open Integrations > Car lights on Android to enable this integration.
-
-`App.onCreate` calls `CarLights.start` after Koin starts. It creates `CarLightsController` and observes the `carLights*` preferences. Nothing scans or follows the theme until `carLightsEnabled` is on. Theme tracking also waits for app startup to finish before resolving playback and artwork dependencies on the main thread. The controller reads the Bluetooth adapter only after the runtime permissions are granted: `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` on Android 12 and later, `ACCESS_FINE_LOCATION` and the system Location switch on Android 11 and older.
-
-With auto-connect on, the controller runs one low-power scan filtered to the saved address in the application scope and connects when the lights appear. It retries ten seconds after a disconnect or failed scan, and stops when the feature is disabled or Bluetooth turns off. On Android 10 and 11 a scan with the app in the background works only while `MusicService` runs as a foreground service. Scanning and connections require the app process to stay alive on every Android version, as described in [Android's BLE background guidance](https://developer.android.com/develop/connectivity/bluetooth/ble/background). The Car lights integration does not start the app after its process is killed.
-
-The lights use GATT service `0000fff0-0000-1000-8000-00805f9b34fb` and write characteristic `0000fff3-0000-1000-8000-00805f9b34fb`. Supported advertised names:
-
-- `HRS-MBLEM*` takes zoned frames `8E 07 05 03 RR GG BB 10 ZZ`, where `ZZ` is a zone mask (`10` console, `20` doors, `40` rear).
-- `MELK-QA*` and `MHRS-QA*` take both the zoned frame and the plain frame `7E 07 05 03 RR GG BB 10 EF`.
-- `MELK-O*` without a `W` takes the plain frame only.
-
-The controller writes one frame at a time, at least 60 ms apart, retries rejected writes and response errors up to three times and sends the colors again after every reconnect. New colors and manual sends preserve the 150 ms delay after service discovery and the gap between writes. No-response writes advance on a timer; their callbacks never complete a later frame. A response timeout or no-response error closes the GATT session, and auto-connect retries when enabled. Permanently denied permissions get an Open settings action, and returning to the page refreshes permission state. Settings backups exclude the saved address and name.
 
 ## Background power checks
 

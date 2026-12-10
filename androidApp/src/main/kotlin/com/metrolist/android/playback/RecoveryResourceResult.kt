@@ -2,6 +2,7 @@ package com.metrolist.android.playback
 
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.ExoPlaybackException
+import com.metrolist.android.yume.isYumeSource
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.PlaybackFailureCategory
@@ -37,6 +38,7 @@ internal suspend fun recoverPlaybackResource(
     positionMs: Long = 0L,
     excludedProfiles: Set<String> = emptySet(),
     category: PlaybackFailureCategory = PlaybackFailureClassifier.fromThrowable(failure),
+    selectAlternateVideoDecoder: (Throwable) -> Boolean = { false },
 ): RecoveryResourceResult {
     val localSong = sourceSong.isLocal || videoId.startsWith("local_")
     val failedLocalResource =
@@ -46,7 +48,7 @@ internal suspend fun recoverPlaybackResource(
     if (action == PlaybackRecoveryAction.REBUILD_RENDERER || (!failedLocalResource && action == PlaybackRecoveryAction.RETRY_SAME_URL)) {
         val resource =
             if (action == PlaybackRecoveryAction.REBUILD_RENDERER && currentResource?.hasVideo == true &&
-                failure?.isVideoRendererFailure() == true
+                failure?.isVideoRendererFailure() == true && !selectAlternateVideoDecoder(failure)
             ) {
                 currentResource.copy(
                     videoUrl = null,
@@ -65,6 +67,9 @@ internal suspend fun recoverPlaybackResource(
         return RecoveryResourceResult(resource, budget)
     }
     if (budget.requestsRemaining <= 0) return RecoveryResourceResult(null, budget)
+    if (videoId.isYumeSource()) {
+        return RecoveryResourceResult(null, budget, failure)
+    }
 
     when (action) {
         PlaybackRecoveryAction.REFRESH_TOKEN -> streamResolver.invalidateAttestation()

@@ -1,5 +1,6 @@
 @file:Suppress("UnstableApiUsage")
 
+import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.instrumentation.AsmClassVisitorFactory
 import com.android.build.api.instrumentation.ClassContext
 import com.android.build.api.instrumentation.ClassData
@@ -224,6 +225,11 @@ val bundledLanguageTags =
         .toList()
         .also { require(it.isNotEmpty()) { "No bundled language resources were found" } }
 
+val yumeDefaultLanguage =
+    providers.gradleProperty("yumeDefaultLanguage").get().also {
+        require(it in bundledLanguageTags) { "Yume's default language must have a bundled catalog: $it" }
+    }
+
 sentry {
     includeProguardMapping.set(true)
     includeSourceContext.set(sentryAuthToken.isPresent)
@@ -261,7 +267,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.yume.player"
         minSdk = 24
         targetSdk = 37
         versionCode = 156
@@ -271,8 +277,9 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
-        buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+        buildConfigField("String", "YUME_DEFAULT_LANGUAGE_TAG", "\"$yumeDefaultLanguage\"")
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -302,7 +309,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "Metrolist"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -325,7 +331,6 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
         }
     }
 
@@ -410,25 +415,25 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
+val composeStringsResource =
+    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
+
 androidComponents {
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
-    }
-}
 
-val composeStringsResource =
-    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
-
-listOf("debug", "release", "benchmark", "izzy").forEach { variant ->
-    val verification =
-        tasks.register<VerifyComposeResourcesTask>("verify${variant.replaceFirstChar(Char::uppercaseChar)}ComposeResources") {
-            apkDirectory.set(layout.buildDirectory.dir("outputs/apk/$variant"))
-            resourcePath.set(composeStringsResource)
+        val variantName = variant.name.replaceFirstChar(Char::uppercaseChar)
+        val apk = variant.artifacts.get(SingleArtifact.APK)
+        val verification =
+            tasks.register<VerifyComposeResourcesTask>("verify${variantName}ComposeResources") {
+                apkDirectory.set(apk)
+                resourcePath.set(composeStringsResource)
+            }
+        tasks.configureEach {
+            if (name == "assemble$variantName") finalizedBy(verification)
         }
-    tasks.configureEach {
-        if (name == "assemble${variant.replaceFirstChar(Char::uppercaseChar)}") finalizedBy(verification)
     }
 }
 
@@ -465,7 +470,6 @@ dependencies {
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.media3.session)
     implementation(libs.media3.datasource)
-    implementation(libs.media3.ui)
 
     implementation(libs.coil)
     implementation(libs.coil.network.okhttp)

@@ -7,6 +7,7 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PersistRadioQueueChip
+import com.metrolist.android.yume.isYumeSource
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.shouldLoadPlaylistPage
 import com.metrolist.shared.cast.CastState
@@ -694,6 +695,7 @@ internal class AndroidQueueCoordinator(
         seedSongId: String,
         allowRepeatMode: Boolean = isExplicitRadioQueue,
     ) {
+        if (seedSongId.isYumeSource()) return
         if (isExplicitRadioQueue) pendingRadioBootstrapSeedId = seedSongId
         if (!PlaybackNetworkStateStore.current.connected) return
         if (!canBootstrapRecommendations()) return
@@ -1074,6 +1076,7 @@ internal class AndroidQueueCoordinator(
         }
 
         val seedId = seedSongId ?: player.currentSong.value?.id ?: recommendationSeedSongId ?: return false
+        if (seedId.isYumeSource()) return false
         return fetchInitialOrMoreRecommendations(sessionId, seedId, promoteFirst = true)
     }
 
@@ -1085,6 +1088,7 @@ internal class AndroidQueueCoordinator(
         val continuation = currentModeContinuation()
         val requestClassic = Settings.shared.classicRecommendations
         val seedId = seedSongId ?: recommendationSeedSongId ?: return
+        if (seedId.isYumeSource()) return
         scope.launch {
             try {
                 val requestGeneration = ++recommendationRequestGeneration

@@ -11,6 +11,8 @@ import androidx.core.content.edit
 import com.metrolist.android.BuildConfig
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.canonicalAppLanguageTag
+import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.utils.SystemLocale
 import java.util.Locale
 
@@ -18,6 +20,7 @@ object AppLocale {
     const val SYSTEM = "SYSTEM"
     private const val PREFERENCES = "app_locale"
     private const val LANGUAGE = "language"
+    private val defaultLocale = Locale.forLanguageTag(BuildConfig.YUME_DEFAULT_LANGUAGE_TAG)
 
     fun normalize(value: String?): String {
         val raw = value.orEmpty().trim()
@@ -51,21 +54,29 @@ object AppLocale {
             .edit {
                 putString(LANGUAGE, normalized)
             }
-        val locale = resolveSelectedLocale(normalized, BuildConfig.BUNDLED_LANGUAGE_TAGS)
+        val locale = resolveSelectedLocale(normalized, BuildConfig.BUNDLED_LANGUAGE_TAGS) ?: defaultLocale
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.getSystemService(LocaleManager::class.java).applicationLocales =
-                locale?.let(::LocaleList) ?: LocaleList.getEmptyLocaleList()
+            context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList(locale)
         }
-        Locale.setDefault(locale ?: systemLocale(context))
+        Locale.setDefault(locale)
     }
 
     fun sync(context: Context) = applySelection(context, Settings.shared.appLanguage)
+
+    fun applyContentRegion(context: Context) {
+        val settings = Settings.shared
+        GlobalYouTube.applyContentRegion(
+            contentCountry = settings.contentCountry,
+            contentLanguage = settings.contentLanguageOrDefault(defaultLocale.toLanguageTag()),
+            systemLocale = systemLocale(context),
+        )
+    }
 
     @SuppressLint("AppBundleLocaleChanges")
     fun wrap(context: Context): Context {
         SystemLocale.current = systemLocale(context)
         val saved = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(LANGUAGE, SYSTEM)
-        val locale = resolveSelectedLocale(saved, BuildConfig.BUNDLED_LANGUAGE_TAGS) ?: return context
+        val locale = resolveSelectedLocale(saved, BuildConfig.BUNDLED_LANGUAGE_TAGS) ?: defaultLocale
         Locale.setDefault(locale)
         // Inherit display and font settings from the launching window.
         val configuration = Configuration().apply { fontScale = 0f }

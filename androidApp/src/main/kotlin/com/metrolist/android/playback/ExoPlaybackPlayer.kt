@@ -22,6 +22,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -35,10 +36,13 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
@@ -48,7 +52,9 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.util.EventLogger
+import androidx.media3.exoplayer.video.MediaCodecVideoDecoderException
 import com.metrolist.android.BuildConfig
+import com.metrolist.android.R
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
 import com.metrolist.innertubex.sabr.SabrVideoStream
 import com.metrolist.innertubex.sabr.findSabrProtocolException
@@ -125,6 +131,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.IOException
 import java.util.WeakHashMap
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
@@ -390,6 +397,7 @@ class ExoPlaybackPlayer(
     private val playerInstanceIds = WeakHashMap<Player, Long>()
     private val pendingVolumeLogs = mutableMapOf<Player, Job>()
     private val systemAudioEffects = SystemAudioEffects(this.context)
+    private val failedVideoDecoders = ConcurrentHashMap.newKeySet<String>()
     private var sharedAudioSessionId = Util.generateAudioSessionId(this.context)
     private var exo = createPlayer()
     private val _playbackState = MutableStateFlow(exo.playbackState)
@@ -435,6 +443,14 @@ class ExoPlaybackPlayer(
                 },
             )
         silence.renderersFactory.setEnableAudioOutputPlaybackParameters(Settings.shared.audioTrackPlaybackParams)
+        silence.renderersFactory.setMediaCodecSelector { mimeType, secure, tunneling ->
+            val decoders = MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling)
+            if (MimeTypes.isVideo(mimeType)) {
+                decoders.filterNot { it.name in failedVideoDecoders }.ifEmpty { decoders }
+            } else {
+                decoders
+            }
+        }
         val handleAudioFocus = role.handlesAudioFocus && appMayTakeAudioFocus(context)
         return ExoPlayer
             .Builder(context)
@@ -1614,6 +1630,31 @@ class ExoPlaybackPlayer(
     }
 
     override fun getVideoSize(): VideoSize = exo.videoSize
+
+    override fun currentRadioTrackTitle(): String? =
+        currentSong.value?.let { song ->
+            exo.mediaMetadata.title
+                ?.toString()
+                ?.takeUnless { it.isBlank() || it == song.title }
+        }
+
+    override fun selectAlternateVideoDecoder(failure: Throwable): Boolean {
+        val causes = generateSequence(failure) { it.cause }
+        val format = causes.filterIsInstance<ExoPlaybackException>().firstOrNull()?.rendererFormat ?: return false
+        val mimeType = format.sampleMimeType ?: return false
+        val failed = causes.filterIsInstance<MediaCodecVideoDecoderException>().firstOrNull()?.codecInfo ?: return false
+        val alternate =
+            try {
+                MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, failed.secure, failed.tunneling).firstOrNull {
+                    it.name != failed.name && it.name !in failedVideoDecoders && it.isFormatSupported(context, format)
+                }
+            } catch (_: MediaCodecUtil.DecoderQueryException) {
+                null
+            } ?: return false
+        if (!failedVideoDecoders.add(failed.name)) return false
+        Timber.tag(MUSIC_VIDEO_TAG).d("Video decoder fallback %s → %s", failed.name, alternate.name)
+        return true
+    }
 
     override fun addPlayerListener(listener: Player.Listener) {
         forwardedPlayerListeners += listener
@@ -3397,7 +3438,7 @@ class ExoPlaybackPlayer(
                 playbackInstanceId = currentInstance,
             )
         if (!PlaybackNetworkRecovery.handles(failure.category) && !PlaybackRecoveryPolicy.requiresFreshUrl(failure.category)) {
-            _loadError.value = "Media3 playback failed"
+            _loadError.value = context.getString(R.string.playback_error)
         }
         Timber.tag(MUSIC_VIDEO_TAG).e(
             "failure classified instance=%d videoId=%s category=%s mediaSourceFailure=%s hasVideo=%s type=%s",

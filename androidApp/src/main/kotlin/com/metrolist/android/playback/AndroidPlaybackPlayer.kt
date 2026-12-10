@@ -213,6 +213,10 @@ interface AndroidPlaybackPlayer {
 
     fun getVideoSize(): VideoSize
 
+    fun currentRadioTrackTitle(): String? = null
+
+    fun selectAlternateVideoDecoder(failure: Throwable): Boolean = false
+
     fun addPlayerListener(listener: Player.Listener)
 
     fun removePlayerListener(listener: Player.Listener)

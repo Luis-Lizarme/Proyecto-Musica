@@ -1,0 +1,12 @@
+[
+  {"name":"LISTEN.moe","url":"https://listen.moe/stream","logo":"https://listen.moe/images/android-chrome-512x512.png","tags":"Anime, J-Pop","country":""},
+  {"name":"AnimeAMAZE","url":"https://radio.animeamaze.net:8443/AnimeAMAZE64","logo":"https://animeamaze.net/favicon.png","tags":"Anime, J-Pop, J-Rock","country":""},
+  {"name":"Studio 92","url":"https://mdstrm.com/audio/5fada553978fe1080e3ac5ea/live.m3u8","logo":"https://studio92.com/static/img/imgcompartir.png","tags":"Pop, música variada","country":"PE"},
+  {"name":"Oxígeno","url":"https://mdstrm.com/audio/5fab0687bcd6c2389ee9480c/icecast.audio","logo":"https://oxigeno.pe/static/img/logo_face.jpg","tags":"Rock, pop clásico","country":"PE"},
+  {"name":"Planeta","url":"https://mdstrm.com/audio/6839e274f40e6b9832e37633/icecast.audio","logo":"https://mmo.aiircdn.com/766/644bc609cd5a1.png","tags":"Pop, música en inglés","country":"PE"},
+  {"name":"Moda","url":"https://mdstrm.com/audio/6839e1c82cc4c480fcd318dd/icecast.audio","logo":"https://mmo.aiircdn.com/766/6452979f785f3.png","tags":"Urbano, reguetón","country":"PE"},
+  {"name":"RPP Noticias","url":"https://mdstrm.com/audio/5fab3416b5f9ef165cfab6e9/icecast.audio","logo":"https://mds.rpp-noticias.io/static/img/favicons/apple-touch-icon-120x120.png","tags":"Noticias","country":"PE"},
+  {"name":"AnimeRadio.de","url":"https://stream.animeradio.de/animeradio.mp3","logo":"https://www.animeradio.de/favicon.ico","tags":"Anime, J-Pop","country":"DE"},
+  {"name":"AnimeFM","url":"https://stream.laut.fm/animefm","tags":"Anime, J-Pop","country":"DE"},
+  {"name":"Radio Corazón","url":"https://mdstrm.com/audio/5fada514fc16c006bd63370f/icecast.audio","tags":"Baladas, pop latino","country":"PE"}
+]

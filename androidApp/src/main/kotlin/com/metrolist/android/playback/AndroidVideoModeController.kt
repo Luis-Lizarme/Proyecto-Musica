@@ -547,6 +547,7 @@ internal class AndroidVideoModeController(
                                 failure = failure,
                                 positionMs = targetPositionFor(player.getRealtimePositionMs()),
                                 category = category,
+                                selectAlternateVideoDecoder = player::selectAlternateVideoDecoder,
                             )
                         budget = recovery.budget
                         resource = recovery.resource?.takeIf { !wantVideo || it.hasVideo } ?: throw (recovery.failure ?: failure)
